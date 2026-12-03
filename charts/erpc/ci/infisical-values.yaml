@@ -1,0 +1,32 @@
+# Infisical-opted-in new instance for scripts/lint-chart.sh. Rendered with the
+# conforming release name cfg-api-erpc-eu-v0-5. The upstream and auth Secrets the
+# deployment reads are the Secret the operator syncs (erpc.infisical), so the
+# chart renders one InfisicalStaticSecret and opts the Deployment into
+# secrets.infisical.com/auto-reload. An empty sources list or a mismatched Secret
+# name must fail the render (erpc.infisical).
+global:
+  erpcSecretName: cfg-api-erpc-eu-v0-5-secrets
+  erpcAuthSecretName: cfg-api-erpc-eu-v0-5-secrets
+  erpcAuthSecretKeys: [ERPC_KEY_BETA]
+postgres:
+  enabled: true
+redis:
+  enabled: true
+erpc:
+  enforceNaming: true
+  lineLabel: v0-5
+  image:
+    tag: "0.5.0"
+  database:
+    evmJsonRpcCache:
+      enabled: true
+      postgresql:
+        finalizedTtl: 168h
+        unknownTtl: 168h
+  infisical:
+    enabled: true
+    targetSecretName: cfg-api-erpc-eu-v0-5-secrets
+    sources:
+      - projectSlug: cfg-api
+        environmentSlug: prod
+        secretPath: /erpc
