@@ -184,5 +184,32 @@ if [ "$1" = "erpc" ]; then
        -f "$chart/ci/newinstance-values.yaml" --set erpc.database.evmJsonRpcCache.postgresql.finalizedTtl=0 >/dev/null 2>&1; then
     echo "erpc.enforceNaming must reject a zero cache TTL" >&2; fail=1
   fi
+  # Infisical sync: an opted-in instance renders one InfisicalStaticSecret that
+  # owns the same Secret the deployment reads, and the Deployment opts into
+  # secrets.infisical.com/auto-reload. The default (opt-out) render stays clean.
+  infisical_rendered="$(helm template cfg-api-erpc-eu-v0-5 "$chart" -f "$chart/ci/infisical-values.yaml" --kube-version "$kube_version")"
+  count_inf() { grep -c -F "$1" <<<"$infisical_rendered" || true; }
+  [ "$(count_inf 'kind: InfisicalStaticSecret')" = 1 ] || { echo "infisical fixture must render one InfisicalStaticSecret" >&2; fail=1; }
+  grep -q 'name: "cfg-api-erpc-eu-v0-5-secrets"' <<<"$infisical_rendered" || { echo "InfisicalStaticSecret must target the release Secret name" >&2; fail=1; }
+  grep -q 'creationPolicy: Owner' <<<"$infisical_rendered" || { echo "InfisicalStaticSecret target must use creationPolicy Owner" >&2; fail=1; }
+  grep -q 'secrets.infisical.com/auto-reload: "true"' <<<"$infisical_rendered" || { echo "opted-in Deployment must set the auto-reload annotation" >&2; fail=1; }
+  [ "$(grep -c -E '^ +- secretRef:$' <<<"$infisical_rendered" || true)" = 2 ] || { echo "deployment must read the upstream and auth Secrets" >&2; fail=1; }
+  [ "$(grep -c -E '^ +name: cfg-api-erpc-eu-v0-5-secrets$' <<<"$infisical_rendered" || true)" = 2 ] || { echo "both envFrom secretRefs must be the Infisical target Secret" >&2; fail=1; }
+  [ "$(count 'kind: InfisicalStaticSecret')" = 0 ] || { echo "default render must not carry an InfisicalStaticSecret" >&2; fail=1; }
+  [ "$(count 'secrets.infisical.com/auto-reload')" = 0 ] || { echo "default render must not carry the auto-reload annotation" >&2; fail=1; }
+  # Negative: opt-in with an empty sources list, or a Secret name that diverges
+  # from the target, must fail the render with an erpc.infisical: message.
+  negative() {
+    local desc="$1"; shift
+    local msg
+    if msg="$(helm template cfg-api-erpc-eu-v0-5 "$chart" -f "$chart/ci/infisical-values.yaml" "$@" --kube-version "$kube_version" 2>&1)"; then
+      echo "erpc.infisical must reject ${desc}" >&2; fail=1
+    elif ! grep -q 'erpc.infisical:' <<<"$msg"; then
+      echo "erpc.infisical rejection for ${desc} must name the failing section" >&2; fail=1
+    fi
+  }
+  negative "an empty sources list" --set-json 'erpc.infisical.sources=[]'
+  negative "a diverging upstream Secret name" --set global.erpcSecretName=other
+  negative "a diverging auth Secret name" --set global.erpcAuthSecretName=other
   [ "$fail" = 0 ] || exit 1
 fi

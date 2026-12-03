@@ -5,6 +5,10 @@ metadata:
   name: {{ include "erpc.fullname" . }}
   labels:
     {{- include "erpc.labels" . | nindent 4 }}
+  {{- if and .Values.erpc.infisical.enabled .Values.erpc.infisical.autoReload }}
+  annotations:
+    secrets.infisical.com/auto-reload: "true"
+  {{- end }}
 spec:
   replicas: {{ .Values.erpc.replicaCount }}
   selector:
