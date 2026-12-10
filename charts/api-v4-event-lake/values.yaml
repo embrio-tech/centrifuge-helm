@@ -71,6 +71,10 @@ indexer:
   # rpk is pinned to the cluster's Redpanda version; cfg-cli reconcile-topics
   # would create RF 1 topics.
   provision:
+    # Replication factor for the topics this release creates. It must not exceed
+    # the Redpanda broker count: 3 brokers on the alpha cell, 1 on a cell with
+    # one replica. A value above the count fails with INVALID_REPLICATION_FACTOR.
+    replicationFactor: 3
     rpk:
       repository: docker.redpanda.com/redpandadata/redpanda
       tag: "v26.1.14"
