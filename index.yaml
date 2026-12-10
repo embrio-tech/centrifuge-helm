@@ -2014,6 +2014,16 @@ entries:
   centrifuge-api-v4-activation:
   - apiVersion: v2
     appVersion: 0.1.0
+    created: "2026-12-10T14:28:42.762017851Z"
+    description: Fenced one-shot SQL activation/compensation Job for API v4
+    digest: c40491ebbc874c8ab858f35d30bfecdc45e0f1bff9c9cb3c9590de9446878d73
+    name: centrifuge-api-v4-activation
+    type: application
+    urls:
+    - https://github.com/embrio-tech/centrifuge-helm/releases/download/centrifuge-api-v4-activation-0.1.8/centrifuge-api-v4-activation-0.1.8.tgz
+    version: 0.1.8
+  - apiVersion: v2
+    appVersion: 0.1.0
     created: "2026-10-21T19:32:20.047171512Z"
     description: Fenced one-shot SQL activation/compensation Job for API v4
     digest: 2d56ea2f9ab1dd44807366e3923c0a667b5fa59cfa2839a652eec63e5a70eb32
@@ -2129,6 +2139,16 @@ entries:
     - https://github.com/embrio-tech/centrifuge-helm/releases/download/centrifuge-api-v4-database-0.1.1/centrifuge-api-v4-database-0.1.1.tgz
     version: 0.1.1
   centrifuge-api-v4-event-lake:
+  - apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-12-10T14:28:47.286550199Z"
+    description: Centrifuge event-lake Producer (Envio indexer -> Redpanda). No CloudNative-PG.
+    digest: ec354e4d93dc52f3e0bb1de1ffac91d2ab6661520f67d3cc469b7c9b2139a7a4
+    name: centrifuge-api-v4-event-lake
+    type: application
+    urls:
+    - https://github.com/embrio-tech/centrifuge-helm/releases/download/centrifuge-api-v4-event-lake-0.2.19/centrifuge-api-v4-event-lake-0.2.19.tgz
+    version: 0.2.19
   - apiVersion: v2
     appVersion: 0.1.0
     created: "2026-11-13T07:55:47.119671383Z"
@@ -2382,6 +2402,16 @@ entries:
     - https://github.com/embrio-tech/centrifuge-helm/releases/download/centrifuge-api-v4-event-lake-0.1.2/centrifuge-api-v4-event-lake-0.1.2.tgz
     version: 0.1.2
   centrifuge-api-v4-projection:
+  - apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-12-10T14:28:50.53635185Z"
+    description: API v4 Projection (handlers only). No CloudNative-PG.
+    digest: f70ff0c3b715d06f6c718c46a2e5e2af332d20f8a190cea886f4542bf50278fc
+    name: centrifuge-api-v4-projection
+    type: application
+    urls:
+    - https://github.com/embrio-tech/centrifuge-helm/releases/download/centrifuge-api-v4-projection-0.1.18/centrifuge-api-v4-projection-0.1.18.tgz
+    version: 0.1.18
   - apiVersion: v2
     appVersion: 0.1.0
     created: "2026-11-02T09:56:39.176723961Z"
@@ -2747,6 +2777,16 @@ entries:
   centrifuge-api-v4-query:
   - apiVersion: v2
     appVersion: 0.1.0
+    created: "2026-12-10T14:28:56.774261362Z"
+    description: API v4 Query (read-only public-api). No CloudNative-PG and no migrations.
+    digest: 322b8500d37eb47661928f98d6ef2b73fbf5968da6a187101f1101f84d76b951
+    name: centrifuge-api-v4-query
+    type: application
+    urls:
+    - https://github.com/embrio-tech/centrifuge-helm/releases/download/centrifuge-api-v4-query-0.1.16/centrifuge-api-v4-query-0.1.16.tgz
+    version: 0.1.16
+  - apiVersion: v2
+    appVersion: 0.1.0
     created: "2026-11-11T14:05:28.022002091Z"
     description: API v4 Query (read-only public-api). No CloudNative-PG and no migrations.
     digest: 0a7f0c9eb0107d2bef3e75bbb4620fb8b82b4c19a8363459a388ef6994168b90
@@ -2876,6 +2916,16 @@ entries:
     - https://github.com/embrio-tech/centrifuge-helm/releases/download/centrifuge-api-v4-query-0.1.1/centrifuge-api-v4-query-0.1.1.tgz
     version: 0.1.1
   centrifuge-api-v4-routes:
+  - apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-12-10T14:28:58.57442152Z"
+    description: Stable API v4 staging and production Services
+    digest: 2da0ff0f5a7ef1df9d1d560aeaf34895ac54b18f2f79302415f019a323b550b6
+    name: centrifuge-api-v4-routes
+    type: application
+    urls:
+    - https://github.com/embrio-tech/centrifuge-helm/releases/download/centrifuge-api-v4-routes-0.1.10/centrifuge-api-v4-routes-0.1.10.tgz
+    version: 0.1.10
   - apiVersion: v2
     appVersion: 0.1.0
     created: "2026-11-05T11:46:35.327934866Z"
@@ -4289,4 +4339,4 @@ entries:
     urls:
     - https://github.com/embrio-tech/centrifuge-helm/releases/download/redpanda-0.1.2/redpanda-0.1.2.tgz
     version: 0.1.2
-generated: "2026-12-03T15:53:18.771459504Z"
+generated: "2026-12-10T14:29:16.496385084Z"
