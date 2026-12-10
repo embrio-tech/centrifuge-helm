@@ -2141,6 +2141,16 @@ entries:
   centrifuge-api-v4-event-lake:
   - apiVersion: v2
     appVersion: 0.1.0
+    created: "2026-12-10T15:09:16.402928431Z"
+    description: Centrifuge event-lake Producer (Envio indexer -> Redpanda). No CloudNative-PG.
+    digest: 904789997c936a6fe8f09622d73e9b491eb66fdd1b15db65b332820a62a0ff9c
+    name: centrifuge-api-v4-event-lake
+    type: application
+    urls:
+    - https://github.com/embrio-tech/centrifuge-helm/releases/download/centrifuge-api-v4-event-lake-0.2.20/centrifuge-api-v4-event-lake-0.2.20.tgz
+    version: 0.2.20
+  - apiVersion: v2
+    appVersion: 0.1.0
     created: "2026-12-10T14:28:47.286550199Z"
     description: Centrifuge event-lake Producer (Envio indexer -> Redpanda). No CloudNative-PG.
     digest: ec354e4d93dc52f3e0bb1de1ffac91d2ab6661520f67d3cc469b7c9b2139a7a4
@@ -4339,4 +4349,4 @@ entries:
     urls:
     - https://github.com/embrio-tech/centrifuge-helm/releases/download/redpanda-0.1.2/redpanda-0.1.2.tgz
     version: 0.1.2
-generated: "2026-12-10T14:29:16.496385084Z"
+generated: "2026-12-10T15:09:48.189370765Z"
