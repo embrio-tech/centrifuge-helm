@@ -1,5 +1,8 @@
 /**
  * Report API v4 environment transitions to GitHub Deployments (embrio-tech-argocd).
+ * The token broker mints the installation token and writes it to the mounted
+ * Secret. This reporter reads the token file again on every run and never mints
+ * or stores a token.
  * Exits 0 even when GitHub is unavailable so Argo sync is not blocked.
  */
 
@@ -13,7 +16,6 @@ import {
   deploymentMatches,
   isTransientGitHubError,
   redactSecrets,
-  signAppJwt,
   statusAlreadyPosted,
   statusDescription,
 } from "./github-transition-report-lib.mjs";
@@ -56,19 +58,6 @@ async function ghFetch(path, { method = "GET", token, body } = {}) {
   return response.json();
 }
 
-async function installationToken(appId, installationId, privateKeyPem) {
-  const jwt = signAppJwt(appId, privateKeyPem);
-  const data = await ghFetch(`/app/installations/${installationId}/access_tokens`, {
-    method: "POST",
-    token: jwt,
-    body: {
-      repositories: [REPO],
-      permissions: { contents: "read", deployments: "write", metadata: "read" },
-    },
-  });
-  return data.token;
-}
-
 async function main() {
   const state = requiredEnv("REPORT_STATE");
   assertReportState(state);
@@ -77,12 +66,12 @@ async function main() {
   const environment = payload.environment;
   const productionEnvironment = requiredEnv("REPORT_PRODUCTION_ENVIRONMENT") === "true";
 
-  const appId = requiredEnv("GITHUB_APP_ID");
-  const installationId = requiredEnv("GITHUB_INSTALLATION_ID");
-  const keyPath = requiredEnv("GITHUB_PRIVATE_KEY_PATH");
-  const privateKeyPem = await readFile(keyPath, "utf8");
+  const tokenPath = requiredEnv("GITHUB_TOKEN_PATH");
+  const token = (await readFile(tokenPath, "utf8")).trim();
+  if (!token) {
+    throw new Error(`empty token at ${tokenPath}`);
+  }
 
-  const token = await installationToken(appId, installationId, privateKeyPem);
   const refData = await ghFetch(`/repos/${OWNER}/${REPO}/git/ref/heads/main`, { token });
   const ref = refData.object.sha;
 

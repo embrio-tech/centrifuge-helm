@@ -49,6 +49,8 @@ producerReadyReportGate:
 deploymentReport:
   enabled: false
   githubDeploymentsSecretName: ""
+  # The token broker writes the field token into that Secret. The reporter reads
+  # the token each run and never mints one. The token expires after one hour.
   reporterImage:
     repository: docker.io/library/node
     digest: sha256:c3de60bf2f9dd0ac6370e6117950ff62d6e339527e7472301c9c78a017978392

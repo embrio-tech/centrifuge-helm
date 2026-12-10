@@ -79,7 +79,7 @@ spec:
           secret:
             secretName: {{ $root.Values.deploymentReport.githubDeploymentsSecretName | quote }}
             items:
-              - key: private-key.pem
-                path: private-key.pem
+              - key: token
+                path: token
 {{- end }}
 {{- end }}

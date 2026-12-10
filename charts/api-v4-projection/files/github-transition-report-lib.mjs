@@ -8,23 +8,6 @@ export const API = "https://api.github.com";
 export const OWNER = "centrifuge";
 export const REPO = "api-v4-gitops";
 
-export function base64url(input) {
-  return Buffer.from(input)
-    .toString("base64")
-    .replace(/=/g, "")
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_");
-}
-
-export function signAppJwt(appId, privateKeyPem, nowSeconds = Math.floor(Date.now() / 1000)) {
-  const header = { alg: "RS256", typ: "JWT" };
-  const payload = { iat: nowSeconds - 60, exp: nowSeconds + 9 * 60, iss: appId };
-  const encoded = `${base64url(JSON.stringify(header))}.${base64url(JSON.stringify(payload))}`;
-  const signer = crypto.createSign("RSA-SHA256");
-  signer.update(encoded);
-  return `${encoded}.${base64url(signer.sign(privateKeyPem))}`;
-}
-
 export function buildPayloadFromEnv(env) {
   function optional(name) {
     const value = env[name];
