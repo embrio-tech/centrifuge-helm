@@ -74,8 +74,8 @@ spec:
           secret:
             secretName: {{ .Values.deploymentReport.githubDeploymentsSecretName | quote }}
             items:
-              - key: private-key.pem
-                path: private-key.pem
+              - key: token
+                path: token
 ---
 apiVersion: batch/v1
 kind: Job
@@ -136,8 +136,8 @@ spec:
           secret:
             secretName: {{ .Values.deploymentReport.githubDeploymentsSecretName | quote }}
             items:
-              - key: private-key.pem
-                path: private-key.pem
+              - key: token
+                path: token
 ---
 apiVersion: batch/v1
 kind: Job
@@ -196,6 +196,6 @@ spec:
           secret:
             secretName: {{ .Values.deploymentReport.githubDeploymentsSecretName | quote }}
             items:
-              - key: private-key.pem
-                path: private-key.pem
+              - key: token
+                path: token
 {{- end }}

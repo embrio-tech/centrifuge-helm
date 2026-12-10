@@ -34,16 +34,6 @@
 - name: REPORT_ENVIRONMENT_URL
   value: {{ $argo | quote }}
 {{- end }}
-- name: GITHUB_APP_ID
-  valueFrom:
-    secretKeyRef:
-      name: {{ .root.Values.deploymentReport.githubDeploymentsSecretName | quote }}
-      key: app-id
-- name: GITHUB_INSTALLATION_ID
-  valueFrom:
-    secretKeyRef:
-      name: {{ .root.Values.deploymentReport.githubDeploymentsSecretName | quote }}
-      key: installation-id
-- name: GITHUB_PRIVATE_KEY_PATH
-  value: /etc/github/private-key.pem
+- name: GITHUB_TOKEN_PATH
+  value: /etc/github/token
 {{- end }}

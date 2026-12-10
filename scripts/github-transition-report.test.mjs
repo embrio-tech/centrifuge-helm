@@ -1,29 +1,13 @@
 import assert from "node:assert/strict";
-import crypto from "node:crypto";
-import { generateKeyPairSync } from "node:crypto";
 import test from "node:test";
 import {
   assertReportState,
   buildPayloadFromEnv,
   deploymentMatches,
   redactSecrets,
-  signAppJwt,
   statusAlreadyPosted,
   statusDescription,
 } from "./github-transition-report-lib.mjs";
-
-const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
-const privateKeyPem = privateKey.export({ type: "pkcs1", format: "pem" });
-
-test("JWT iat and exp window", () => {
-  const now = 1_700_000_000;
-  const jwt = signAppJwt("12345", privateKeyPem, now);
-  const [, payloadPart] = jwt.split(".");
-  const payload = JSON.parse(Buffer.from(payloadPart, "base64url"));
-  assert.equal(payload.iss, "12345");
-  assert.equal(payload.iat, now - 60);
-  assert.equal(payload.exp, now + 9 * 60);
-});
 
 test("payload fingerprint is stable for key order", () => {
   const env = {
@@ -75,7 +59,7 @@ test("in_progress is a report state and a repeat description is not posted again
 });
 
 test("redactSecrets strips bearer tokens and JWTs", () => {
-  const jwt = signAppJwt("1", privateKeyPem);
+  const jwt = "eyJhbGciOiJSUzI1NiJ9.eyJpc3MiOiIxIn0.c2lnbmF0dXJl";
   const out = redactSecrets(`Authorization: Bearer secret-token and ${jwt}`);
   assert.ok(!out.includes("secret-token"));
   assert.ok(!out.includes(jwt));
