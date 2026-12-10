@@ -78,7 +78,7 @@ spec:
                 EXTRA=""
                 case "$T" in *speculative) EXTRA="-c cleanup.policy=compact";; esac
                 # shellcheck disable=SC2086
-                rpk topic create "$T" -p 1 -r 3 $EXTRA
+                rpk topic create "$T" -p 1 -r {{ .Values.indexer.provision.replicationFactor }} $EXTRA
                 echo "created ${T}"
               done
       containers:
