@@ -1,0 +1,17 @@
+environment: test-us
+stagingQuery: q-20261014-01
+productionQuery: q-20261013-01
+rollbackQuery: q-20261013-01
+ingress:
+  annotations:
+    kubernetes.io/tls-acme: ""
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  stripVersionPrefix: true
+  staging:
+    enabled: true
+    host: api-v4-test-s.example.test
+    tlsSecretName: cfg-api-v4-public-test-us-s-tls
+  production:
+    enabled: true
+    host: api-v4-test.example.test
+    tlsSecretName: cfg-api-v4-public-test-us-tls

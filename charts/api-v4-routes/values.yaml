@@ -35,6 +35,10 @@ ingress:
     kubernetes.io/tls-acme: "true"
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  # Strip a numeric version path segment at the edge. The public hostname's load
+  # balancer sends /vN/... to this Environment, and the origin removes the
+  # segment so the Query serves the unversioned path. Off by default.
+  stripVersionPrefix: false
   staging:
     enabled: false
     host: ""
