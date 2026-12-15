@@ -44,6 +44,9 @@
             "type": "string"
           }
         },
+        "stripVersionPrefix": {
+          "type": "boolean"
+        },
         "staging": {
           "$ref": "#/definitions/ingressRole"
         },
