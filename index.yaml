@@ -2928,6 +2928,16 @@ entries:
   centrifuge-api-v4-routes:
   - apiVersion: v2
     appVersion: 0.1.0
+    created: "2026-12-15T10:47:49.674527763Z"
+    description: Stable API v4 staging and production Services
+    digest: c0ec04976d96b136ba509e10555ca1715dfd7b19922277c4690efa3fa34fe56e
+    name: centrifuge-api-v4-routes
+    type: application
+    urls:
+    - https://github.com/embrio-tech/centrifuge-helm/releases/download/centrifuge-api-v4-routes-0.1.12/centrifuge-api-v4-routes-0.1.12.tgz
+    version: 0.1.12
+  - apiVersion: v2
+    appVersion: 0.1.0
     created: "2026-12-15T08:11:31.650507198Z"
     description: Stable API v4 staging and production Services
     digest: 5eb2402fa6c5fa67d7e8e04c620ae2158514f9cefdbaece7e44b04a8063db973
@@ -4359,4 +4369,4 @@ entries:
     urls:
     - https://github.com/embrio-tech/centrifuge-helm/releases/download/redpanda-0.1.2/redpanda-0.1.2.tgz
     version: 0.1.2
-generated: "2026-12-15T08:11:48.338473839Z"
+generated: "2026-12-15T10:48:05.182363615Z"
