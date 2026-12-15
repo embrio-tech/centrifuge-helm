@@ -64,7 +64,11 @@ metadata:
   labels:
     {{- include "centrifuge-api-v4-routes.labels" . | nindent 4 }}
 spec:
-  replacePathRegex:
-    regex: "^/v[0-9]+(?:/(.*))?$"
-    replacement: "/$1"
+  # stripPrefixRegex removes the version segment and stores it in
+  # X-Forwarded-Prefix. The Query reads that header and prints the versioned
+  # Ruru asset and endpoint paths. Traefik removes a client-supplied
+  # X-Forwarded-Prefix, so the gateway must set it.
+  stripPrefixRegex:
+    regex:
+      - "^/v[0-9]+"
 {{- end }}
