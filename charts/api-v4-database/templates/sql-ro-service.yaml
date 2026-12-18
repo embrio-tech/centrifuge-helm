@@ -1,7 +1,7 @@
 {{- if .Values.sqlRo.enabled }}
 {{- $annotations := .Values.sqlRo.service.annotations | default dict }}
 {{- if .Values.sqlRo.hostname }}
-{{- $annotations = merge (dict "external-dns.alpha.kubernetes.io/hostname" .Values.sqlRo.hostname) $annotations }}
+{{- $annotations = merge (dict "external-dns.kubernetes.io/hostname" .Values.sqlRo.hostname) $annotations }}
 {{- end }}
 apiVersion: v1
 kind: Service
