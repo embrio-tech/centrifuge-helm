@@ -50,7 +50,9 @@ done
 if [ "$1" = "api-v4-activation" ]; then
   rendered="$(helm template lint-api-v4-activation "$chart" -f "$chart/ci/report-values.yaml" --kube-version "$kube_version")"
   fail=0
-  count() { grep -c -F "$1" <<<"$rendered" || true; }
+  # Counts in $rendered by default; pass another render (e.g. the staging one)
+  # as the second argument.
+  count() { grep -c -F "$1" <<<"${2:-$rendered}" || true; }
   [ "$(count 'argocd.argoproj.io/sync-wave: "-3"')" = 1 ] || { echo "expected one wave -3 ConfigMap" >&2; fail=1; }
   [ "$(count 'argocd.argoproj.io/sync-wave: "-2"')" = 1 ] || { echo "expected one wave -2 in_progress reporter" >&2; fail=1; }
   [ "$(count 'argocd.argoproj.io/sync-wave: "-1"')" = 1 ] || { echo "expected one wave -1 activation Job" >&2; fail=1; }
@@ -80,6 +82,13 @@ if [ "$1" = "api-v4-activation" ]; then
   grep -q -- '- --projection=pj-20261014-01' <<<"$staging_rendered" || { echo "staging Job must pass --projection from stagingViews.projectionId" >&2; fail=1; }
   [ "$(grep -c -F 'name: "cfg-api-v4-database-public-test-eu-postgres-activator"' <<<"$staging_rendered" || true)" = 2 ] || { echo "staging Job must read the activator Secret like the activation Job" >&2; fail=1; }
   [ "$(grep -c -F 'key: uri' <<<"$staging_rendered" || true)" = 2 ] || { echo "both Jobs must read DATABASE_URL from the activator Secret key uri" >&2; fail=1; }
+  # Image-source guard: the staging Job image must be the stagingViews imageRef
+  # and the production digest may not leak into the staging Job. The fixture
+  # keeps the two images distinct so a zero or double count fails the render.
+  staging_image_ref="$(yq e '.stagingViews.image.repository + "@" + .stagingViews.image.digest' "${chart}/ci/staging-activation-values.yaml")"
+  production_digest="$(yq e '.image.digest' "${chart}/ci/staging-activation-values.yaml")"
+  [ "$(count "$staging_image_ref" "$staging_rendered")" = 1 ] || { echo "staging Job image must be the stagingViews image ${staging_image_ref}" >&2; fail=1; }
+  [ "$(count "$production_digest" "$staging_rendered")" = 1 ] || { echo "production digest must appear only in the activation Job image" >&2; fail=1; }
   default_rendered="$(helm template lint-api-v4-activation "$chart" -f "$chart/ci/default-values.yaml" --kube-version "$kube_version")"
   grep -q 'sync-view-schema-cli' <<<"$default_rendered" && { echo "staging Job must be absent from the default render" >&2; fail=1; }
   grep -q -- '-staging' <<<"$default_rendered" && { echo "staging Job must be absent from the default render" >&2; fail=1; }

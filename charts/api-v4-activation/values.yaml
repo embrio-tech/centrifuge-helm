@@ -45,7 +45,7 @@ stagingViews:
   image:
     repository: ghcr.io/centrifuge/chain-event-handlers
     digest: ""
-    # Informational only; GitOps passes the full imageRef.
+    # GitOps writes the adopted Projection imageRef here. The chart never renders it.
     displayTag: ""
 
 # Handlers image of the desired Projection: its public-db schema defines the

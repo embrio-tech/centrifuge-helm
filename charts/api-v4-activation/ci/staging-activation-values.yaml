@@ -9,8 +9,8 @@ operation:
 stagingViews:
   projectionId: pj-20261014-01
   image:
-    repository: ghcr.io/centrifuge/chain-event-handlers
-    digest: sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+    repository: ghcr.io/centrifuge/chain-event-handlers-staging
+    digest: sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
     displayTag: sha-example
 image:
   digest: sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
