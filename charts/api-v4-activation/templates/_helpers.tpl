@@ -27,3 +27,16 @@ unique, so a name that would be truncated is refused rather than shortened.
 {{- end }}
 {{- $name }}
 {{- end }}
+
+{{/*
+The staging view sync Job carries no operation ID: one Job per release,
+replaced by BeforeHookCreation on every sync. A name that would be truncated
+is refused rather than shortened.
+*/}}
+{{- define "centrifuge-api-v4-activation.stagingJobName" -}}
+{{- $name := printf "%s-staging" .Release.Name }}
+{{- if gt (len $name) 63 }}
+{{- fail (printf "Job name %s is longer than 63 characters; shorten the release name" $name) }}
+{{- end }}
+{{- $name }}
+{{- end }}

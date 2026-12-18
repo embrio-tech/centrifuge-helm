@@ -10,6 +10,8 @@ postgres:
         - CREATE ROLE cfg_activation NOLOGIN
         - GRANT pg_read_all_data TO cfg_activation
         - CREATE SCHEMA cfg_release AUTHORIZATION cfg_activation
+        - CREATE SCHEMA production AUTHORIZATION cfg_activation
+        - CREATE SCHEMA staging AUTHORIZATION cfg_activation
         - GRANT USAGE, CREATE ON SCHEMA public TO cfg_activation
     certificates:
       serverAltDNSNames: [sql-v4-test.cfg.embrio.tech]

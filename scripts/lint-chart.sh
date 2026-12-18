@@ -65,6 +65,24 @@ if [ "$1" = "api-v4-activation" ]; then
   grep -q 'cfg-api-v4-activation-test-eu' <<<"$rendered" && { echo "log URL must not name the retired activation Application" >&2; fail=1; }
   grep -q 'name: REPORT_PROJECTION_ID' <<<"$rendered" || { echo "success reporter must set REPORT_PROJECTION_ID" >&2; fail=1; }
   grep -q 'value: "pj-20261014-01"' <<<"$rendered" || { echo "REPORT_PROJECTION_ID must match desiredProjection" >&2; fail=1; }
+  # The staging view sync Job: one Job per release, named <release>-staging at
+  # wave -2 (parallel to the in_progress reporter, which stays wave -2 in the
+  # report render above), before the wave -1 activation Job. It renders only
+  # when stagingViews.projectionId names the staging Projection.
+  grep -q 'sync-view-schema-cli' <<<"$rendered" && { echo "staging Job must be absent without stagingViews" >&2; fail=1; }
+  staging_rendered="$(helm template lint-api-v4-activation "$chart" -f "$chart/ci/staging-activation-values.yaml" --kube-version "$kube_version")"
+  grep -q 'name: lint-api-v4-activation-staging$' <<<"$staging_rendered" || { echo "staging Job must be named <release>-staging" >&2; fail=1; }
+  [ "$(grep -c -F 'argocd.argoproj.io/sync-wave: "-2"' <<<"$staging_rendered" || true)" = 1 ] || { echo "staging Job must be the single wave -2 hook in the combined render" >&2; fail=1; }
+  [ "$(grep -c -F 'argocd.argoproj.io/sync-wave: "-1"' <<<"$staging_rendered" || true)" = 1 ] || { echo "activation Job must stay at wave -1 beside the staging Job" >&2; fail=1; }
+  grep -q -- '- dist/activation/sync-view-schema-cli.js' <<<"$staging_rendered" || { echo "staging Job must run the sync-view-schema CLI" >&2; fail=1; }
+  grep -q -- '- --target-schema=staging' <<<"$staging_rendered" || { echo "staging Job must pass --target-schema=staging" >&2; fail=1; }
+  grep -q -- '- --environment=test-eu' <<<"$staging_rendered" || { echo "staging Job must pass --environment from the activation environment" >&2; fail=1; }
+  grep -q -- '- --projection=pj-20261014-01' <<<"$staging_rendered" || { echo "staging Job must pass --projection from stagingViews.projectionId" >&2; fail=1; }
+  [ "$(grep -c -F 'name: "cfg-api-v4-database-public-test-eu-postgres-activator"' <<<"$staging_rendered" || true)" = 2 ] || { echo "staging Job must read the activator Secret like the activation Job" >&2; fail=1; }
+  [ "$(grep -c -F 'key: uri' <<<"$staging_rendered" || true)" = 2 ] || { echo "both Jobs must read DATABASE_URL from the activator Secret key uri" >&2; fail=1; }
+  default_rendered="$(helm template lint-api-v4-activation "$chart" -f "$chart/ci/default-values.yaml" --kube-version "$kube_version")"
+  grep -q 'sync-view-schema-cli' <<<"$default_rendered" && { echo "staging Job must be absent from the default render" >&2; fail=1; }
+  grep -q -- '-staging' <<<"$default_rendered" && { echo "staging Job must be absent from the default render" >&2; fail=1; }
   [ "$fail" = 0 ] || exit 1
 fi
 

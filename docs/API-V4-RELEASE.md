@@ -177,6 +177,20 @@ staging Query and SQL projection. It does not copy hashes between files.
 
 Merging the promotion pull request syncs `cfg-api-v4-routes-<env>`. That Application runs the activation Job before it applies route resources.
 
+The sync hooks run in wave order:
+
+| Wave | Hook | Purpose |
+| --- | --- | --- |
+| -3 | report ConfigMap | GitHub deployment report scripts |
+| -2 | staging view sync | refresh `staging` from `stagingViews.projectionId` |
+| -2 | report-start | GitHub deployment `in_progress` report |
+| -1 | activation Job | fenced refresh of `public` and `production`, then the pointer move |
+
+The two wave -2 hooks run in parallel. A staging sync failure stops the sync
+before the activation Job, so production stays on the current Projection. The
+staging Job renders only when `stagingViews` names the staging Projection.
+Remove that block to run production activation without a staging refresh.
+
 Before that sync:
 
 1. Confirm the images still exist. A new Producer's hook creates topics on sync.
