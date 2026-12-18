@@ -7,8 +7,8 @@ const EXAMPLES = {
   eu: fileURLToPath(new URL("../examples/argocd-cfg-api-erpc-eu-v0-5.yaml", import.meta.url)),
   us: fileURLToPath(new URL("../examples/argocd-cfg-api-erpc-us-v0-5.yaml", import.meta.url)),
 };
-const FAST_CHAINS = [42161, 143, 56, 196, 8453, 10, 5042];
-const TOP_THREE = [42161, 143, 56];
+const HUNGRY_CHAINS = [98866, 84532, 42161, 421614, 8453, 4663, 56];
+const TOP_THREE = [98866, 84532, 42161];
 const HOUR = 3_600_000;
 const NOW = 1_700_000_000_000;
 
@@ -111,7 +111,7 @@ function compile(code) {
 
 for (const [region, path] of Object.entries(EXAMPLES)) {
   const funcs = evalFuncs(path);
-  const generic = funcs.find((func) => func.code.includes("VENDOR_ORDER"));
+  const generic = funcs.find((func) => func.code.includes("HUNGRY_CHAINS"));
   const hyperliquid = funcs.find((func) => func.code.includes("hl-quicknode-evm"));
   const avalanche = funcs.find((func) => func.code.includes("isAvax"));
 
@@ -119,7 +119,7 @@ for (const [region, path] of Object.entries(EXAMPLES)) {
   assert.ok(hyperliquid, `${region}: Hyperliquid selection policy missing`);
   assert.ok(avalanche, `${region}: Avalanche selection policy missing`);
 
-  test(`${region}: top three fast chains use different vendors every hour`, () => {
+  test(`${region}: top three hungriest chains use different vendors every hour`, () => {
     const policy = compile(generic.code);
     for (let hour = 0; hour < 24; hour++) {
       const now = NOW + hour * HOUR;
@@ -140,11 +140,11 @@ for (const [region, path] of Object.entries(EXAMPLES)) {
     }
   });
 
-  test(`${region}: the whole fast set spreads across all three vendors`, () => {
+  test(`${region}: the hungriest set spreads across all three vendors`, () => {
     const policy = compile(generic.code);
     for (let hour = 0; hour < 24; hour++) {
       const now = NOW + hour * HOUR;
-      const vendors = FAST_CHAINS.map((chain) =>
+      const vendors = HUNGRY_CHAINS.map((chain) =>
         vendorOf(
           policy(upstreamsFor(chain), {
             method: "*",
@@ -173,17 +173,17 @@ for (const [region, path] of Object.entries(EXAMPLES)) {
   });
 }
 
-test("every region balances all fast chains across the three vendors", () => {
+test("every region balances the hungriest chains across the three vendors", () => {
   for (const [region, path] of Object.entries(EXAMPLES)) {
     const funcs = evalFuncs(path);
-    const generic = compile(funcs.find((func) => func.code.includes("VENDOR_ORDER")).code);
+    const generic = compile(funcs.find((func) => func.code.includes("HUNGRY_CHAINS")).code);
     const hyperliquid = compile(funcs.find((func) => func.code.includes("hl-quicknode-evm")).code);
     const avalanche = compile(funcs.find((func) => func.code.includes("isAvax")).code);
-    const allFast = [...FAST_CHAINS, 999, 43114];
+    const allHungry = [...HUNGRY_CHAINS, 999, 43114];
     for (let hour = 0; hour < 24; hour++) {
       const now = NOW + hour * HOUR;
       const counts = { alchemy: 0, drpc: 0, quicknode: 0 };
-      for (const chain of allFast) {
+      for (const chain of allHungry) {
         const policy = chain === 999 ? hyperliquid : chain === 43114 ? avalanche : generic;
         const primary = policy(upstreamsFor(chain), {
           method: "*",
@@ -201,12 +201,12 @@ test("every region balances all fast chains across the three vendors", () => {
   }
 });
 
-test("EU and US never share a fast-chain vendor for the same hour", () => {
-  const eu = compile(evalFuncs(EXAMPLES.eu).find((func) => func.code.includes("VENDOR_ORDER")).code);
-  const us = compile(evalFuncs(EXAMPLES.us).find((func) => func.code.includes("VENDOR_ORDER")).code);
+test("EU and US never share a vendor for the same chain and hour", () => {
+  const eu = compile(evalFuncs(EXAMPLES.eu).find((func) => func.code.includes("HUNGRY_CHAINS")).code);
+  const us = compile(evalFuncs(EXAMPLES.us).find((func) => func.code.includes("HUNGRY_CHAINS")).code);
   for (let hour = 0; hour < 24; hour++) {
     const now = NOW + hour * HOUR;
-    for (const chain of FAST_CHAINS) {
+    for (const chain of HUNGRY_CHAINS) {
       const euVendor = vendorOf(eu(upstreamsFor(chain), { method: "*", network: `evm:${chain}`, now })[0]);
       const usVendor = vendorOf(us(upstreamsFor(chain), { method: "*", network: `evm:${chain}`, now })[0]);
       assert.notEqual(euVendor, usVendor, `chain ${chain} hour ${hour}: both ${euVendor}`);

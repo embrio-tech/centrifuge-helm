@@ -214,11 +214,13 @@ spec:
                   directiveDefaults:
                     enforceHighestBlock: true
                     enforceGetLogsBlockRange: true
-                  # Rotate the primary vendor across QuickNode, Alchemy and dRPC
-                  # every hour. The fastest, highest-volume chains get distinct
-                  # phases, so the top three do not share a vendor in the same
-                  # hour. WS twins use the same slot, so subscription ingress
-                  # rotates too. Networks with their own selectionPolicy
+                  # Deal the primary vendor across QuickNode, Alchemy and dRPC by
+                  # chain, heaviest chain first: rank 1 -> QuickNode, 2 -> Alchemy,
+                  # 3 -> dRPC, 4 -> QuickNode, ... The deal advances one vendor every
+                  # hour, so each vendor serves about one third of the measured load
+                  # per hour. The ranking comes from measured eth_getLogs volume (see
+                  # HUNGRY_CHAINS below). WS twins use the same slot, so subscription
+                  # ingress rotates too. Networks with their own selectionPolicy
                   # (Hyperliquid, Avalanche) keep it.
                   selectionPolicy:
                     evalInterval: 15s
@@ -235,20 +237,26 @@ spec:
                           .preferTag('!tier:fallback', { minHealthy: 1, fallback: 'tier:fallback' })
                           .sortByScore(PREFER_FASTEST)
                           .probeExcluded({ sampleRate: 0.1, minSamples: 10, minSamplesWindow: '60s', maxConcurrent: 4, timeout: '10s' });
-                        // Fastest and highest-volume chains first. The index is the
-                        // hourly vendor phase, so the first three chains in the list
-                        // use three different vendors in the same hour. A chain not in
-                        // the list falls back to its chain id.
-                        // Region offset 0 (EU), 1 (US): both regions never use the
-                        // same vendor for the same chain in the same hour.
-                        const FAST_CHAINS = [
-                          42161, 143, 56, 999, 196, 8453, 10, 43114,
-                          5042, 98866, 1672, 1, 11155111, 421614
+                        // Hungriest chains first, ranked by MEASURED eth_getLogs
+                        // request volume (the CU-dominant method). Regenerate this
+                        // list from Prometheus; do not hand-edit. Blend both regions,
+                        // each normalized to its own total:
+                        //   sum by (network) (increase(erpc_upstream_request_total
+                        //     {category="eth_getLogs"}[1d]))
+                        // The list index is the chain's position in the deal. A chain
+                        // not listed keeps chainId as its position (low volume).
+                        const HUNGRY_CHAINS = [
+                          98866, 84532, 42161, 421614, 8453, 4663, 56, 1672, 5042,
+                          998, 143, 43114, 999, 196, 10, 1, 11155111, 59144, 36900
                         ];
                         const chain = Number(String(ctx.network || '').replace(/\D/g, '')) || 0;
-                        const fastIdx = FAST_CHAINS.indexOf(chain);
-                        const phase = fastIdx === -1 ? chain : fastIdx;
+                        const rank = HUNGRY_CHAINS.indexOf(chain);
+                        const phase = rank === -1 ? HUNGRY_CHAINS.length + chain : rank;
                         const hour = Math.floor((ctx.now || 0) / 3600000);
+                        // The deal advances one vendor every hour, so over 24h each
+                        // vendor serves about one third of the measured load.
+                        // Region offset 0 (EU), 1 (US): both regions never use the
+                        // same vendor for the same chain in the same hour.
                         const slot = phase + hour + 0; // region applied once
                         const isWs = (u) => typeof u.id === 'string' && u.id.indexOf('ws-') === 0;
                         const vendorOf = (u) => {
@@ -262,22 +270,26 @@ spec:
                           if (ep.indexOf('drpc') !== -1) return 'drpc';
                           return 'other';
                         };
-                        // Fixed vendor order keeps the phase mapping identical on
-                        // every chain and in both regions. A vendor that health
-                        // filters removed does not take a slot; the remaining
-                        // vendors rotate instead (accepted degradation).
-                        const VENDOR_ORDER = ['quicknode', 'alchemy', 'drpc'];
-                        const present = VENDOR_ORDER.filter((v) =>
-                          ranked.some((u) => !isWs(u) && vendorOf(u) === v)
-                        );
+                        // Deal the three providers by chain position: 1st->quicknode,
+                        // 2nd->alchemy, 3rd->drpc, 4th->quicknode, and so on. The deal
+                        // is taken over this fixed ring so every chain stays aligned
+                        // even when a vendor is absent for that chain; the chain then
+                        // falls to the next present vendor. A vendor the health filters
+                        // removed takes no slot; the rest rotate (accepted degradation).
+                        // Non-vendor endpoints (dedicated node URLs) take the tail slots.
+                        const RING = ['quicknode', 'alchemy', 'drpc'];
+                        const vStart = ((slot % RING.length) + RING.length) % RING.length;
+                        const ordered = [];
+                        for (let i = 0; i < RING.length; i++) {
+                          const v = RING[(vStart + i) % RING.length];
+                          if (ranked.some((u) => !isWs(u) && vendorOf(u) === v)) ordered.push(v);
+                        }
                         for (const u of ranked) {
                           const v = vendorOf(u);
-                          if (!isWs(u) && present.indexOf(v) === -1) present.push(v);
+                          if (!isWs(u) && ordered.indexOf(v) === -1) ordered.push(v);
                         }
-                        const vStart = present.length ? ((slot % present.length) + present.length) % present.length : 0;
                         const rest = [];
-                        for (let i = 0; i < present.length; i++) {
-                          const v = present[(vStart + i) % present.length];
+                        for (const v of ordered) {
                           rest.push(...ranked.filter((u) => !isWs(u) && vendorOf(u) === v));
                         }
                         const wsGroups = ['ws-alchemy-', 'ws-drpc-', 'ws-quicknode-']
