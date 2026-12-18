@@ -14,7 +14,7 @@ examples/secrets/        commented-out Secret templates (never real values)
 docs/API-V4-RELEASE.md   developer release: origination, handlers, public-api
 ```
 
-Example manifests are named `argocd-<application-name>.yaml`, with a `_us` suffix for the us cluster (`destination.name: beta`; eu uses `destination.server`). The `argocd-cfg-api-erpc.yaml` / `argocd-cfg-api-erpc_us.yaml` pair is a frozen snapshot of the live eRPC Applications (0.0.64): neither sets `helm.releaseName`, so eRPC resource names follow the Application name, which is why those legacy names are `cfg-api-erpc` (eu) and `cfg-api-erpc-us` (us): api-v3 reaches them at those hostnames in production. Do not edit or rename them; they are retired only after cutover (see below).
+Example manifests are named `argocd-<application-name>.yaml`, with a `_us` suffix for the us cluster (`destination.name: in-cluster` on `caymq`; eu uses `destination.server`). The `argocd-cfg-api-erpc.yaml` / `argocd-cfg-api-erpc_us.yaml` pair is a frozen snapshot of the live eRPC Applications (0.0.64): neither sets `helm.releaseName`, so eRPC resource names follow the Application name, which is why those legacy names are `cfg-api-erpc` (eu) and `cfg-api-erpc-us` (us): api-v3 reaches them at those hostnames in production. Do not edit or rename them; they are retired only after cutover (see below).
 
 eRPC upgrades are side-by-side: a new eRPC minor/major line is a **new** Application whose name is the versioned convention
 
@@ -51,7 +51,7 @@ chains -> event-lake (Envio) -> Redpanda (Kafka 9093 + Schema Registry 8081)
        -> chain-event-handlers -> public-db (CNPG) -> public-api (PostGraphile)
 ```
 
-Per region cluster (`eu` = `alpha`, `us` = `beta`), namespace `cfg-api`, Argo project `cfg-api`. Redpanda is shared. A live Environment is `(main|test)-(eu|us)`. It has one Producer, Projection, and Query (`cfg-api-v4-<environment>-<object-id>`) and two database Applications. Staging and production are routes in that Environment, not separate releases.
+Per region cluster (`eu` = `alpha`, `us` = `in-cluster` on `caymq`), namespace `cfg-api`, Argo project `cfg-api`. Redpanda is shared. A live Environment is `(main|test)-(eu|us)`. It has one Producer, Projection, and Query (`cfg-api-v4-<environment>-<object-id>`) and two database Applications. Staging and production are routes in that Environment, not separate releases.
 
 | Release | Chart | Note |
 | --- | --- | --- |
