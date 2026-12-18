@@ -34,6 +34,20 @@ operation:
   expectedOldProjection: ""
   desiredProjection: ""
 
+# Optional staging view refresh. Nothing renders while projectionId is empty.
+# Removing this block is the operator escape: the next sync runs production
+# activation without a staging refresh.
+stagingViews:
+  # The Projection behind the adopted stagingQuery.
+  projectionId: ""
+  # Handlers image of that Projection. Never the production activation image:
+  # staging adopts independently of the production promotion.
+  image:
+    repository: ghcr.io/centrifuge/chain-event-handlers
+    digest: ""
+    # GitOps writes the adopted Projection imageRef here. The chart never renders it.
+    displayTag: ""
+
 # Handlers image of the desired Projection: its public-db schema defines the
 # public views being activated.
 image:

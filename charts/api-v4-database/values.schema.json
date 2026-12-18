@@ -91,7 +91,9 @@
                       "postInitApplicationSQL": {
                         "allOf": [
                           { "contains": { "const": "CREATE ROLE cfg_activation NOLOGIN" } },
-                          { "contains": { "const": "CREATE SCHEMA cfg_release AUTHORIZATION cfg_activation" } }
+                          { "contains": { "const": "CREATE SCHEMA cfg_release AUTHORIZATION cfg_activation" } },
+                          { "contains": { "const": "CREATE SCHEMA production AUTHORIZATION cfg_activation" } },
+                          { "contains": { "const": "CREATE SCHEMA staging AUTHORIZATION cfg_activation" } }
                         ]
                       }
                     }
