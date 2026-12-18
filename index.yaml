@@ -2014,6 +2014,16 @@ entries:
   centrifuge-api-v4-activation:
   - apiVersion: v2
     appVersion: 0.1.0
+    created: "2026-12-18T14:27:05.262614949Z"
+    description: Fenced one-shot SQL activation/compensation Job for API v4
+    digest: dcfd9fbc69b2857005034c66b72a527dc2bbe9c92199c5ed1030939ec5033a74
+    name: centrifuge-api-v4-activation
+    type: application
+    urls:
+    - https://github.com/embrio-tech/centrifuge-helm/releases/download/centrifuge-api-v4-activation-0.1.9/centrifuge-api-v4-activation-0.1.9.tgz
+    version: 0.1.9
+  - apiVersion: v2
+    appVersion: 0.1.0
     created: "2026-12-10T14:28:42.762017851Z"
     description: Fenced one-shot SQL activation/compensation Job for API v4
     digest: c40491ebbc874c8ab858f35d30bfecdc45e0f1bff9c9cb3c9590de9446878d73
@@ -2093,6 +2103,21 @@ entries:
     - https://github.com/embrio-tech/centrifuge-helm/releases/download/centrifuge-api-v4-activation-0.1.1/centrifuge-api-v4-activation-0.1.1.tgz
     version: 0.1.1
   centrifuge-api-v4-database:
+  - apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-12-18T14:27:06.247837089Z"
+    dependencies:
+    - alias: postgres
+      name: cluster
+      repository: https://cloudnative-pg.github.io/charts
+      version: 0.3.1
+    description: Environment-owned CloudNative-PG Cluster for API v4 (public or event-lake)
+    digest: 4175af5d00e36b9c6e894bed5323dbcfc128251796c4de83b01675665fc6fab2
+    name: centrifuge-api-v4-database
+    type: application
+    urls:
+    - https://github.com/embrio-tech/centrifuge-helm/releases/download/centrifuge-api-v4-database-0.1.4/centrifuge-api-v4-database-0.1.4.tgz
+    version: 0.1.4
   - apiVersion: v2
     appVersion: 0.1.0
     created: "2026-11-04T08:50:48.389357799Z"
@@ -4369,4 +4394,4 @@ entries:
     urls:
     - https://github.com/embrio-tech/centrifuge-helm/releases/download/redpanda-0.1.2/redpanda-0.1.2.tgz
     version: 0.1.2
-generated: "2026-12-15T10:48:05.182363615Z"
+generated: "2026-12-18T14:27:38.871127436Z"
