@@ -31,6 +31,10 @@ spec:
       activeDeadlineSeconds: {{ .Values.syncInvalidateFactoriesJob.activeDeadlineSeconds }}
       template:
         metadata:
+          {{- if .Values.global.rolloutOnConfigChange }}
+          annotations:
+            checksum/config: {{ include (print $.Template.BasePath "/configMap.yaml") . | sha256sum }}
+          {{- end }}
           labels:
             {{- include "centrifuge-api.labels" . | nindent 12 }}
             app.kubernetes.io/component: sync-invalidate-factories
@@ -89,7 +93,7 @@ spec:
                         - key: cnpg.io/cluster
                           operator: In
                           values:
-                            - {{ printf "%s-postgres" (include "centrifuge-api.fullname" .) | quote }}
+                            - {{ printf "%s-postgres" .Release.Name | quote }}
           {{- end }}
           {{- with .Values.syncInvalidateFactoriesJob.tolerations }}
           tolerations:

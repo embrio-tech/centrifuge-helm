@@ -17,9 +17,14 @@ spec:
       {{- include "centrifuge-api.query.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      {{- with .Values.query.podAnnotations }}
+      {{- if or .Values.global.rolloutOnConfigChange .Values.query.podAnnotations }}
       annotations:
+        {{- if .Values.global.rolloutOnConfigChange }}
+        checksum/config: {{ include (print $.Template.BasePath "/configMap.yaml") . | sha256sum }}
+        {{- end }}
+        {{- with .Values.query.podAnnotations }}
         {{- toYaml . | nindent 8 }}
+        {{- end }}
       {{- end }}
       labels:
         {{- include "centrifuge-api.query.labels" . | nindent 8 }}
@@ -61,8 +66,13 @@ spec:
           envFrom:
             - configMapRef:
                 name: {{ .Release.Name }}-config
+            {{- if .Values.global.apiSecretName }}
             - secretRef:
                 name: {{ .Values.global.apiSecretName }}
+                {{- if .Values.global.apiSecretOptional }}
+                optional: true
+                {{- end }}
+            {{- end }}
           {{- with .Values.query.envFrom }}
             {{- toYaml . | nindent 12 }}
           {{- end }}
@@ -100,6 +110,10 @@ spec:
       {{- end }}
       {{- with .Values.query.affinity }}
       affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.query.topologySpreadConstraints }}
+      topologySpreadConstraints:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       {{- with .Values.query.tolerations }}
