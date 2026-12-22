@@ -1,3 +1,40 @@
+# Shared chart for alpha and chgva. Every new value below is opt-in; the
+# defaults keep the alpha render unchanged.
+#
+# chgva override example (values inline in the fleet app):
+# global:
+#   apiSecretName: cfg-api-v3-rpc-keys
+#   apiSecretOptional: true          # pod starts before the Infisical Secret exists
+#   configMapHook: false             # ConfigMap becomes a normal Argo CD resource
+#   rolloutOnConfigChange: true      # checksum/config annotation rolls the pods
+# query:
+#   podDisruptionBudget:
+#     enabled: true
+#     minAvailable: 1
+#   topologySpreadConstraints:
+#     - maxSkew: 1
+#       topologyKey: kubernetes.io/hostname
+#       whenUnsatisfiable: ScheduleAnyway
+#       labelSelector:
+#         matchLabels:
+#           app.kubernetes.io/name: query
+#           app.kubernetes.io/instance: cfg-api-v3-main
+#   ingress:
+#     annotations:
+#       kubernetes.io/tls-acme: null
+#       nginx.ingress.kubernetes.io/ssl-redirect: null
+#       cert-manager.io/cluster-issuer: letsencrypt-prod
+#       traefik.ingress.kubernetes.io/router.entrypoints: websecure
+# postgres:
+#   cluster:
+#     affinity:
+#       topologyKey: kubernetes.io/hostname
+#     initdb:
+#       database: app
+#       owner: app
+#       encoding: UTF8
+#       localeCollate: C
+#       localeCType: C
 nameOverride: ""
 fullnameOverride: ""
 imagePullSecrets: []
@@ -8,6 +45,15 @@ global:
     ENVIRONMENT: "mainnet"
   #dbSecretName: centrifuge-api-dbConfig-secret
   apiSecretName: centrifuge-api-v3-apiConfig-secret
+  # When true, add optional: true to the apiSecret secretRef so pods start before
+  # the Secret exists.
+  apiSecretOptional: false
+  # When false, render the ConfigMap as a normal resource instead of a
+  # pre-install,pre-upgrade hook (lets Argo CD track it and detect drift).
+  configMapHook: true
+  # When true, add a checksum/config pod annotation to roll pods on ConfigMap
+  # changes (indexer, query, cli and the CronJobs).
+  rolloutOnConfigChange: false
   # ---
   # apiVersion: v1
   # kind: Secret
@@ -23,6 +69,13 @@ indexer:
   enabled: true
   nodeId: centrifuge
   replicaCount: 1
+  # Default is the legacy RollingUpdate with one surge pod. Set type Recreate
+  # (no rollingUpdate block) to stop the old pod before the new one starts.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   image:
     repository: ghcr.io/centrifuge/api-v3
     pullPolicy: IfNotPresent
@@ -75,6 +128,7 @@ indexer:
   nodeSelector: {}
   tolerations: []
   affinity: {}
+  topologySpreadConstraints: []
   env: []
   envFrom: []
 
@@ -119,6 +173,9 @@ query:
       kubernetes.io/tls-acme: "true"
       traefik.ingress.kubernetes.io/router.entrypoints: "websecure"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      # chgva overrides with null keys plus:
+      #   cert-manager.io/cluster-issuer: letsencrypt-prod
+      #   traefik.ingress.kubernetes.io/router.entrypoints: websecure
     hosts: []
     tls: []
   resources:
@@ -160,6 +217,10 @@ query:
   nodeSelector: {}
   tolerations: []
   affinity: {}
+  topologySpreadConstraints: []
+  podDisruptionBudget:
+    enabled: false
+    minAvailable: 1
 
 cacheJob:
   enabled: true
@@ -219,3 +280,10 @@ postgres:
         memory: 4Gi
     affinity:
       topologyKey: topology.cinder.csi.openstack.org/zone
+    # Example for a cell without zonal storage classes:
+    # initdb:
+    #   database: app
+    #   owner: app
+    #   encoding: UTF8
+    #   localeCollate: C
+    #   localeCType: C
